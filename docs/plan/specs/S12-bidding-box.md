@@ -61,3 +61,10 @@ Bids no longer look like playing cards: every call is a **poker chip**, the same
 - **Desktop bid box:** like the phone, two levels show with the third peeking and fading, and it scrolls a level at a time (it used to show all seven levels, faded past the second).
 
 **Calls on the table, centred (Ryan, round 23):** each call sits in the middle of its chip, Pass included (it used to sit at the chip's leading edge). The next call overlaps a little less (about 9 px along the top and bottom, 5 px down the sides) so the covered call still reads.
+
+## Select, then Confirm Bid (Ryan, round 24; replaces round 19's "tap the gold tile again to bid")
+- **Tap a chip to select it.** It keeps its own colour and call (no "Bid" any more), lifts a little, and gets a gold ring and a **gold check in its bottom-right corner**, like picking people in Instagram's share sheet. The line on top says what it needs.
+- **While a chip is selected, the big Pass button becomes a gold "Confirm Bid" button.** Tap it to make the bid. A tap on it within 250 ms of selecting is ignored, so a tap meant for Pass can't turn into a bid.
+- **Tap the selected chip again to deselect it** (Pass comes back); tap another chip to move the selection; tapping anywhere outside the box also lets go (round 21).
+- **Finger-slide (round 23):** letting go on a chip selects it, the same as a tap; it never bids.
+- Gold is the colour of the bid you're about to make, in every theme (`--win`).
