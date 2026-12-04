@@ -102,7 +102,7 @@ test('the way back: the title screen links to the multiplayer table, and so does
   await expect(page.getByRole('link', { name: /Back to the multiplayer table/ })).toHaveAttribute('href', '/');
 });
 
-test('the bid ladder: tap a bid to see what it needs, tap it again (now "Bid …") to bid; Pass is one tap', async ({ page }) => {
+test('the bid ladder: tap a chip to select it (a gold check), Confirm Bid replaces Pass, tap again to deselect; Pass is one tap', async ({ page }) => {
   await page.goto('/practice.html');
   await playUntil(page, () => page.locator('.box .ladder').isVisible());
   // Nothing picked yet: the bid to beat's suit is raised, as many as the top line counts.
@@ -118,17 +118,31 @@ test('the bid ladder: tap a bid to see what it needs, tap it again (now "Bid …
   await tile.tap();
   await expect(page.locator('.box .context')).toContainText(/you need \d+ sets, they need \d+/);
   await expect(page.locator('.hand .slot.preview')).toHaveCount(await page.locator(`.hand .card[aria-label$="of ${symbol}"]`).count());
-  // Round 19 (Ryan): the picked tile itself turns gold and becomes the Bid button.
+  // Round 24 (Ryan): the selected chip keeps its call (no "Bid") and gets a gold check in its
+  // corner; the big Pass button becomes "Confirm Bid".
   const picked = page.locator('.ladder .tile.on');
-  await expect(picked).toContainText(/Bid\s*\d/);
-  await expect(page.locator('.box .confirm')).toHaveCount(0);
-  // Tapping outside the bid box lets go of it (Ryan); pick it again to bid.
-  await page.touchscreen.tap(12, 160);
-  await expect(page.locator('.ladder .tile.on')).toHaveCount(0);
+  const confirm = page.getByRole('button', { name: 'Confirm Bid' });
+  const pass = page.getByRole('button', { name: 'Pass', exact: true });
+  await expect(picked).toHaveCount(1);
+  await expect(picked.locator('.tick')).toBeVisible();
+  await expect(picked).not.toContainText('Bid');
+  await expect(confirm).toBeVisible();
+  await expect(pass).toHaveCount(0);
+  // Tapping the selected chip again deselects it: Pass is back.
+  await page.waitForTimeout(300);
   await tile.tap();
-  await expect(picked).toContainText(/Bid\s*\d/);
+  await expect(picked).toHaveCount(0);
+  await expect(confirm).toHaveCount(0);
+  await expect(pass).toBeVisible();
+  // Tapping outside the bid box lets go of it too (Ryan, round 21).
+  await tile.tap();
+  await expect(confirm).toBeVisible();
+  await page.touchscreen.tap(12, 160);
+  await expect(picked).toHaveCount(0);
+  // Select it again and confirm: that's the bid.
+  await tile.tap();
   await page.waitForTimeout(300); // past the double-tap guard
-  await picked.tap();
+  await confirm.tap();
   // My bid lands on the table in front of me (Ryan: like a played card, so no name is needed).
   await expect(page.locator('.calls .at-bottom .tile').last()).toContainText(label);
   // Next time it's my call (this auction or the next game's), Pass goes straight in.
@@ -556,9 +570,9 @@ test('Bid chips: running a finger sideways through the bid box lifts each chip w
   expect(await soundCount(page, 'chip')).toBeGreaterThan(before + 2);
   await touch('touchEnd', 0);
   await expect(page.locator('.ladder .tile.hot')).toHaveCount(0);
-  // The last chip under the finger is picked ("Bid …"), and nothing was bid.
+  // The last chip under the finger is selected (Confirm Bid takes Pass's place), and nothing was bid.
   await expect(page.locator('.ladder .tile.on')).toHaveCount(1);
-  await expect(page.locator('.ladder .tile.on')).toContainText('Bid');
+  await expect(page.getByRole('button', { name: 'Confirm Bid' })).toBeVisible();
   await page.waitForTimeout(400);
   await expect(page.locator('.box .ladder')).toBeVisible();
   expect(await page.locator('.calls .tile').count()).toBe(calls);

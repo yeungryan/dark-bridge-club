@@ -10,5 +10,6 @@ Things Ryan raised that aren't decided or built yet. Updated in each PR that tou
    - Evidence so far: 20,000 bot deals (weak pairs, 15 or fewer, win 9.5%) and our 19 real games since the 0–0 reset (they won 2 of 7, which could be luck). Rerun the read-only check script after another 30–50 real games.
 
 ## Decided
+- **Select, then Confirm Bid (round 24):** tap a chip to select (gold check), Pass becomes Confirm Bid, tap again to deselect (spec S12).
 - **Lift to select (round 23):** sliding a finger across cards or bid chips selects on lift, never on a pause. Kept.
 - **Who are we waiting for (round 23):** option C in the lobby, 2 minutes before *away*, the night starts unless someone is away, and an "on another screen" hint (spec S08).

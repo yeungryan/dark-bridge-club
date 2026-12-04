@@ -9,18 +9,20 @@
   import { TIMING } from '../lib/juice/timing';
   import { onDestroy } from 'svelte';
 
-  // Spec S12, the bid ladder (Ryan): every legal bid is its own little card, cheapest first,
-  // two levels showing at a time; scroll for jumps and it snaps to a whole level. Tap a card to
-  // pick it (the line on top says what it needs): it turns gold and reads "Bid 1♠" (round 19,
-  // Ryan), so tapping it again makes the bid. Pass is one tap, and plain grey: the box doesn't
-  // nudge you toward it.
+  // Spec S12, the bid ladder (Ryan): every legal bid is its own chip, cheapest first, two levels
+  // showing at a time; scroll for jumps and it snaps to a whole level. Round 24 (Ryan): tap a chip
+  // to select it (a gold check in its corner, like picking people to share with on Instagram) and
+  // the line on top says what it needs; Pass turns into a gold "Confirm Bid" button. Tap the
+  // selected chip again to deselect it, or another chip to move the selection. With nothing
+  // selected, Pass is one tap, and plain grey: the box doesn't nudge you toward it.
   let { conn }: { conn: Connection } = $props();
 
   const view = $derived(conn.view!);
   const deal = $derived(view.deal!);
   const legal = $derived(deal.legalCalls);
   let picked = $state<{ level: Level; strain: Strain } | null>(null);
-  /** When the bid was picked: a second tap within the double-tap guard is a slip, not a bid. */
+  /** When the bid was picked: a tap on Confirm Bid within the double-tap guard is a slip (a tap
+   *  meant for Pass, which it just replaced), not a bid. */
   let pickedAt = 0;
 
   const isLegal = (level: Level, strain: Strain) => legal.some((c) => c.type === 'bid' && c.level === level && c.strain === strain);
@@ -54,14 +56,19 @@
   const selected = $derived<Call | null>(picked && isLegal(picked.level, picked.strain) ? { type: 'bid', ...picked } : null);
 
   function pick(level: Level, strain: Strain) {
-    if (selected?.type === 'bid' && selected.level === level && selected.strain === strain) {
-      if (performance.now() - pickedAt < TIMING.doubleTapGuard) return;
-      return send(selected);
-    }
     sound.tap();
     buzz('tap');
+    if (selected?.type === 'bid' && selected.level === level && selected.strain === strain) {
+      picked = null;
+      return;
+    }
     picked = { level, strain };
     pickedAt = performance.now();
+  }
+
+  function confirm() {
+    if (selected?.type !== 'bid' || performance.now() - pickedAt < TIMING.doubleTapGuard) return;
+    send(selected);
   }
 
   // Tapping or clicking anywhere outside the bid box lets go of the picked bid (Ryan).
@@ -199,12 +206,12 @@
                 class:hot={hot === `${level}${strain}`}
                 data-chip="{level}{strain}"
                 disabled={!isLegal(level, strain)}
-                aria-label="{on ? 'Bid ' : ''}{level} {strain === 'NT' ? 'no trumps' : strain}"
+                aria-label="{level} {strain === 'NT' ? 'no trumps' : strain}"
+                aria-pressed={on}
                 onclick={() => pick(level, strain)}
-                >{#if on}<span class="bid-word">Bid</span>{/if}<CallText
-                  call={{ type: 'bid', level, strain }}
-                  red={on ? 'currentColor' : 'var(--chip-red-ink)'}
-                /></button
+                ><CallText call={{ type: 'bid', level, strain }} red="var(--chip-red-ink)" />{#if on}<i class="tick" aria-hidden="true"
+                    ><svg viewBox="0 0 16 16"><path d="M4 8.4l2.6 2.6L12 5.4" /></svg></i
+                  >{/if}</button
               >
             {/each}
           </div>
@@ -213,7 +220,11 @@
     {:else}
       <p class="none">No bid is left above <CallText call={topBid!.call} />: only Pass.</p>
     {/if}
-    <button class="pass" class:hot={hot === 'pass'} data-chip="pass" onclick={() => send({ type: 'pass' })}>Pass</button>
+    {#if selected}
+      <button class="pass confirm" class:hot={hot === 'pass'} data-chip="pass" onclick={confirm}>Confirm Bid</button>
+    {:else}
+      <button class="pass" class:hot={hot === 'pass'} data-chip="pass" onclick={() => send({ type: 'pass' })}>Pass</button>
+    {/if}
   </div>
 </div>
 
@@ -316,28 +327,38 @@
     transform: translateY(3px);
     box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
   }
-  /* Picked: it turns gold, reads "Bid 1♠" and lifts a little (it stays inside its level). Tap it
-     again to bid. */
+  /* Selected (round 24): the chip keeps its colour, lifts a little inside its level, and gets a
+     gold ring and a gold check in its bottom-right corner (Instagram's share sheet). Gold, in
+     every theme, is the colour of the bid you're about to make. */
   .tile.on {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.22em;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: 0.82rem;
-    white-space: nowrap;
     transform: translateY(-2px);
     box-shadow:
-      0 0 0 2px rgba(255, 255, 255, 0.35),
-      0 4px 12px var(--accent-glow);
+      inset 0 0 0 2px rgba(255, 255, 255, 0.2),
+      0 0 0 2px var(--win),
+      0 4px 12px var(--win-glow);
   }
-  .tile.on::before {
-    display: none;
+  .tick {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--win);
+    /* A ring in the panel's colour sets it off from the chip, as on Instagram. */
+    box-shadow: 0 0 0 2px var(--sheet);
+    z-index: 1;
   }
-  .bid-word {
-    font-family: var(--font);
-    font-weight: 800;
+  .tick svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: #241a00;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   :global(.fx-full) .tile.on {
     animation: pick calc(var(--spring-pop-ms, 220ms) * var(--speed)) var(--spring-pop, cubic-bezier(0.3, 1.6, 0.6, 1));
@@ -381,6 +402,23 @@
       transform calc(90ms * var(--speed)),
       background calc(90ms * var(--speed)),
       box-shadow calc(90ms * var(--speed));
+  }
+  /* While a chip is selected, Pass becomes the gold Confirm Bid button (round 24). */
+  .pass.confirm {
+    border-color: transparent;
+    background: var(--win);
+    color: #241a00;
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1.15;
+    box-shadow: 0 4px 14px var(--win-glow);
+  }
+  :global(.fx-full) .pass.confirm {
+    animation: pick calc(var(--spring-pop-ms, 220ms) * var(--speed)) var(--spring-pop, cubic-bezier(0.3, 1.6, 0.6, 1));
+  }
+  .pass.confirm.hot {
+    background: var(--win);
+    filter: brightness(1.1);
   }
   .pass.hot {
     transform: translateY(-2px);
