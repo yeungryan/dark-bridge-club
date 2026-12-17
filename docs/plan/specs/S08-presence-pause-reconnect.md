@@ -32,3 +32,9 @@ Substitutes or bots in real games (P8).
 - **Starting the night:** once all four have picked an animal and **nobody is away**. Someone still *reconnecting* doesn't hold it up; they come back to the partner pick.
 - **The lobby (option C):** a player who picked but dropped has their letter fade and its check dim and pulse slowly. Once you've picked, one line names who the night is waiting for and why: "Waiting for Darren to pick · Kim to come back" (or "to join" for someone not here yet). It's hidden otherwise.
 - **Tests:** the server's away time can be shortened for tests only (`TEST_AWAY_MS`; 4 s in the e2e run).
+
+## Votes while paused (Ryan, round 25)
+- **The bug:** someone proposed ending the night and then left. Once they were away (2 minutes), the table paused, and the server turned down every action while paused, so the others couldn't tap Agree.
+- **Now:** votes that don't touch the cards still count while the table waits: agreeing to end the night or the game, and "Keep playing" on either. Everything else (bids, cards, deals) still waits.
+- **Bots** answer those votes while paused too, and do nothing else.
+- **Still the rule:** all four have to agree. If the person who's away hadn't agreed before leaving, the night can't end by vote until they're back, or it closes on its own after 30 minutes away (open question on the to-do list).

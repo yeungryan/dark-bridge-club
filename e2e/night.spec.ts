@@ -288,6 +288,24 @@ test.describe.serial('a night at the DARK table', () => {
     expect(after.length).toBeGreaterThanOrEqual(before.length - 1);
   });
 
+  test('while someone is away and the table waits, the others can still vote to end the night (round 25)', async ({ browser }) => {
+    const page = ryan().page;
+    const kimIndex = SEATS.findIndex((s) => s.id === 'kim');
+    // Kim leaves; once she's away (4 s in this test, 2 minutes for real) the table pauses.
+    await players[kimIndex]!.context.close();
+    await expect(page.getByText('Waiting for Kim')).toBeVisible({ timeout: 20_000 });
+    // Ryan can still propose ending the night, and the two bots still here agree: 3 of 4.
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'End the night' }).click();
+    await expect(page.getByText('End the night? 3/4 agreed')).toBeVisible({ timeout: 15_000 });
+    // "Keep playing" works while paused too.
+    await page.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(page.getByText(/End the night\? \d\/4 agreed/)).toBeHidden({ timeout: 10_000 });
+    // Kim comes back and the table goes on.
+    players[kimIndex] = await openPlayer(browser, SEATS[kimIndex]!);
+    await expect(page.getByText('Waiting for Kim')).toBeHidden({ timeout: 20_000 });
+  });
+
   test('ending the game needs everyone; it counts for no one and the next game is dealt (round 21)', async () => {
     const page = ryan().page;
     const view = () => ryan().frames.filter((f) => f.type === 'state').at(-1)!.view;
