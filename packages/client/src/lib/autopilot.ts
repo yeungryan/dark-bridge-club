@@ -15,7 +15,10 @@ export function startAutopilot(conn: Connection): () => void {
   const tick = () => {
     const view = conn.view;
     const room = conn.room;
-    if (!view || !room || room.paused || conn.status !== 'open') return;
+    if (!view || !room || conn.status !== 'open') return;
+    // While the table waits for someone who's away, a bot still answers votes to end the night
+    // or the game (the server takes those then), and does nothing else.
+    if (room.paused && !(view.endNightVotes.length > 0 || view.endGameVotes.length > 0)) return;
     const me = view.me;
     const deal = view.deal;
     const key = `${view.endNightVotes.length}:${view.phase}:${view.dealNumber}:${deal?.calls.length}:${deal?.tricksPlayed}:${deal?.currentTrick?.cards.length}:${view.readyForNext.length}:${deal?.concession?.by}:${deal?.playOnAsk?.by}:${view.endGameVotes.length}`;

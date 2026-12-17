@@ -118,6 +118,9 @@ interface Stored {
 }
 
 const IN_PROGRESS = new Set(['partnerPick', 'awaitingDeal', 'inDeal', 'betweenDeals']);
+/** Votes that don't touch the cards, so they still count while the table waits for someone
+ *  who's away (round 25, Ryan: whoever proposed ending the night may be the one who left). */
+const VOTES_WHILE_PAUSED = new Set(['voteEndNight', 'cancelEndNight', 'voteEndGame', 'cancelEndGame']);
 
 export class TableRoom extends DurableObject<Env> {
   private readonly sql: SqlStorage;
@@ -623,7 +626,7 @@ export class TableRoom extends DurableObject<Env> {
     if (message.type !== 'intent' || !message.intent) {
       return send(ws, { type: 'error', code: 'BAD_MESSAGE', message: 'Unknown message.' });
     }
-    if (this.isPaused()) {
+    if (this.isPaused() && !VOTES_WHILE_PAUSED.has(message.intent.type)) {
       return send(ws, { type: 'error', code: 'PAUSED', message: 'Waiting for everyone to be back.' });
     }
     // Round 11 (Ryan, option A): the next set waits until the last one has played out on
