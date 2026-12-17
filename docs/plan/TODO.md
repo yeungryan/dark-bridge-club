@@ -9,9 +9,9 @@ Things Ryan raised that aren't decided or built yet. Updated in each PR that tou
    - Optional: a "Giant Killer" award.
    - Evidence so far: 20,000 bot deals (weak pairs, 15 or fewer, win 9.5%) and our 19 real games since the 0–0 reset (they won 2 of 7, which could be luck). Rerun the read-only check script after another 30–50 real games.
 
-2. **Ending the night when someone has left without agreeing (round 25).** All four have to agree, so if the player who left hadn't agreed, the other three wait for them or for the 30-minute auto-close. Option to decide: let the three who are here end the night once the fourth has been away a while (e.g. 2 minutes).
 
 ## Decided
+- **Ending the night needs all four (round 25):** if someone has left without agreeing, the others wait for them or for the 30-minute auto-close. Kept as is (Ryan).
 - **Votes while paused (round 25):** agreeing to end the night or the game, and "Keep playing", work while the table waits for someone who's away (spec S08).
 - **Select, then Confirm Bid (round 24):** tap a chip to select (gold check), Pass becomes Confirm Bid, tap again to deselect (spec S12).
 - **Lift to select (round 23):** sliding a finger across cards or bid chips selects on lift, never on a pause. Kept.

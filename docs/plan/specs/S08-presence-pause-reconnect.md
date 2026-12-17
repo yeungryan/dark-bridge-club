@@ -37,4 +37,4 @@ Substitutes or bots in real games (P8).
 - **The bug:** someone proposed ending the night and then left. Once they were away (2 minutes), the table paused, and the server turned down every action while paused, so the others couldn't tap Agree.
 - **Now:** votes that don't touch the cards still count while the table waits: agreeing to end the night or the game, and "Keep playing" on either. Everything else (bids, cards, deals) still waits.
 - **Bots** answer those votes while paused too, and do nothing else.
-- **Still the rule:** all four have to agree. If the person who's away hadn't agreed before leaving, the night can't end by vote until they're back, or it closes on its own after 30 minutes away (open question on the to-do list).
+- **Still the rule:** all four have to agree. If the person who's away hadn't agreed before leaving, the night can't end by vote until they're back, or it closes on its own after 30 minutes away. Ryan kept this: all four, always.
